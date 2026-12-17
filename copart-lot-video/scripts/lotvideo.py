@@ -5,6 +5,8 @@ Commands
   check                                   verify Python, Pillow and ffmpeg; print install hints
   lot <lot number> [--out lot.json]       try to fetch Copart lot data and print a readable summary
   lot --file <saved.json>                 summarise lot JSON saved from a browser
+  photos <lot number> --out <dir>         download the lot photos (p01.jpg ...) and a contact sheet
+  photos --urls urls.txt --out <dir>      same, from a list of image URLs
   sheets <media...> --out <dir>           contact sheet per clip (2 frames/s, timestamps) to choose shots
   cut <plan.json> --media <dir> --out <cut.mp4>
   render <plan.json> --cut <cut.mp4> --out <final.mp4>
@@ -147,17 +149,66 @@ def cmd_lot(a):
     print(text)
 
 
+def cmd_photos(a):
+    """Download the lot's photos (high resolution) as p01.jpg, p02.jpg, ... The image list sits behind Copart's
+    bot protection like the lot data; the photos themselves are on a CDN that scripts can read."""
+    os.makedirs(a.out, exist_ok=True)
+    urls = []
+    if a.urls:
+        urls = [u.strip() for u in open(a.urls) if u.strip().startswith("http")]
+    else:
+        api = f"https://www.copart.de/public/data/lotdetails/solr/lot-images/{a.number}"
+        req = urllib.request.Request(api, headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36",
+                                                   "Accept": "application/json"})
+        try:
+            data = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "replace"))
+            imgs = data["data"]["imagesList"]["IMAGE"]
+            urls = [i.get("highResUrl") or i.get("fullUrl") for i in sorted(imgs, key=lambda i: i.get("sequenceNumber", 0))]
+        except Exception as e:
+            print(f"BLOCKED: Copart did not return the photo list to a script ({type(e).__name__}).")
+            print("Use one of these instead:")
+            print(f"  1. With a browsing tool on https://www.copart.de/lot/{a.number}: read {api}")
+            print("     (JSON, data.imagesList.IMAGE[].highResUrl), save the URLs one per line, run: photos --urls urls.txt --out <dir>")
+            print("  2. Ask the user to download the lot photos and upload them.")
+            sys.exit(2)
+    for i, u in enumerate(urls, 1):
+        dest = os.path.join(a.out, f"p{i:02d}.jpg")
+        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as f:
+            f.write(r.read())
+    print(f"{len(urls)} photos -> {a.out}")
+    if urls:
+        cmd_sheets(argparse.Namespace(media=[os.path.join(a.out, f"p{i:02d}.jpg") for i in range(1, len(urls) + 1)],
+                                      out=a.out, fps=2, photo_sheet=True))
+
+
 # ─── contact sheets ────────────────────────────────────────────────────────────
 
 def cmd_sheets(a):
     from PIL import Image, ImageDraw
     os.makedirs(a.out, exist_ok=True)
     font = load_font(600, 22)
+    photos = [m for m in a.media if m.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))]
+    if photos:  # one sheet with every photo, labelled with its file name
+        from PIL import ImageOps
+        tw, cols = 320, 6
+        ims = [ImageOps.exif_transpose(Image.open(m)).convert("RGB") for m in photos]
+        th = max(int(tw * im.height / im.width) for im in ims)
+        sheet = Image.new("RGB", (cols * (tw + 4), math.ceil(len(ims) / cols) * (th + 4)), "black")
+        for i, (m, im) in enumerate(zip(photos, ims)):
+            t = im.resize((tw, int(tw * im.height / im.width)))
+            d = ImageDraw.Draw(t)
+            label = f"{os.path.basename(m)} {'landscape' if im.width > im.height else 'portrait'}"
+            d.rectangle([0, 0, font.getlength(label) + 10, 30], fill=(0, 0, 0))
+            d.text((5, 2), label, font=font, fill="white")
+            sheet.paste(t, ((i % cols) * (tw + 4), (i // cols) * (th + 4)))
+        out = os.path.join(a.out, "photos.jpg")
+        sheet.save(out, quality=85)
+        print(f"{len(photos)} photos -> {out}")
     for path in a.media:
         info = media_info(path)
         name = os.path.splitext(os.path.basename(path))[0]
         if info["image"]:
-            print(f"{os.path.basename(path)}: photo")
             continue
         with tempfile.TemporaryDirectory() as tmp:
             run(["-i", path, "-vf", f"fps={a.fps},scale=240:-2", os.path.join(tmp, "f%04d.png")])
@@ -247,21 +298,17 @@ def cmd_cut(a, plan=None):
             cur["b"] = cur["out"] + pre
         prev["b"] = prev["out"] + post
 
+    tmpdir = tempfile.mkdtemp(prefix="lotvideo-")
     inputs, parts = [], []
     for i, s in enumerate(segs):
-        length = s["b"] - s["a"]
         if s["info"]["image"]:
-            # Photo: cover-crop with a slow pan (left|right|up|down, default right).
-            inputs += ["-loop", "1", "-framerate", str(fps), "-t", f"{length:.3f}", "-i", s["path"]]
-            pan = s.get("pan", "right")
-            ex = {"right": "x=(iw-ow)*t/{L}:y=(ih-oh)/2", "left": "x=(iw-ow)*(1-t/{L}):y=(ih-oh)/2",
-                  "up": "x=(iw-ow)/2:y=(ih-oh)*(1-t/{L})", "down": "x=(iw-ow)/2:y=(ih-oh)*t/{L}"}[pan].format(L=f"{length:.3f}")
-            parts.append(f"[{i}:v]scale={int(W * 1.12)}:{int(H * 1.12)}:force_original_aspect_ratio=increase,"
-                         f"crop={W}:{H}:{ex},fps={fps},setsar=1,format=yuv420p,settb=AVTB[v{i}]")
-        else:
-            inputs += ["-i", s["path"]]
-            parts.append(f"[{i}:v]trim={s['a']:.3f}:{s['b']:.3f},setpts=PTS-STARTPTS,"
-                         f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},setsar=1,format=yuv420p,settb=AVTB[v{i}]")
+            # Photo: pre-rendered as a short clip with a smooth eased pan/zoom (see photo_clip).
+            clip = os.path.join(tmpdir, f"photo{i}.mp4")
+            photo_clip(s, s["b"] - s["a"], fps, clip)
+            s["path"], s["a"], s["b"] = clip, 0.0, s["b"] - s["a"]
+        inputs += ["-i", s["path"]]
+        parts.append(f"[{i}:v]trim={s['a']:.3f}:{s['b']:.3f},setpts=PTS-STARTPTS,"
+                     f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},setsar=1,format=yuv420p,settb=AVTB[v{i}]")
     cur, length = "v0", segs[0]["b"] - segs[0]["a"]
     used = []
     for i in range(1, len(segs)):
@@ -282,7 +329,78 @@ def cmd_cut(a, plan=None):
     run([*inputs, "-f", "lavfi", "-t", f"{total:.3f}", "-i", "anullsrc=r=48000:cl=stereo",
          "-filter_complex", ";".join(parts), "-map", f"[{cur}]", "-map", f"{len(segs)}:a", "-t", f"{total:.3f}",
          "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", a.out])
+    shutil.rmtree(tmpdir, ignore_errors=True)
     print(f"cut: {a.out}  {len(segs)} shots, {total:.2f} s, joins: {', '.join(used) or 'none'}")
+
+
+PAN = {"right": ([0.35, 0.65], [0.5, 0.5]), "left": ([0.65, 0.35], [0.5, 0.5]),
+       "up": ([0.5, 0.5], [0.65, 0.35]), "down": ([0.5, 0.5], [0.35, 0.65]), "none": ([0.5, 0.5], [0.5, 0.5])}
+
+
+PHOTO_CENTRE_Y = (SAFE_TOP + CARD_TOP) // 2  # fitted photos sit between the logo and the cards
+
+
+def photo_clip(shot, length, fps, out):
+    """Render a photo as a 9:16 clip with an eased move.
+
+    frame: "fit" (default for landscape photos): the whole photo across the width, between the logo and the
+           cards, over a blurred copy of itself. "fill" (default for portrait photos): the photo covers the frame.
+    x / y: centre of the view as a fraction of the photo (number or [start, end]).
+    zoom:  1 = the whole photo (fit) or just covering the frame (fill); [start, end] for a push in or pull out.
+    pan:   shortcut when x / y are not given: left, right, up, down, none."""
+    from PIL import Image, ImageOps, ImageFilter, ImageEnhance
+    im = ImageOps.exif_transpose(Image.open(shot["path"])).convert("RGB")
+    if im.height > 2600:
+        im = im.resize((int(im.width * 2600 / im.height), 2600), Image.LANCZOS)
+    mode = shot.get("frame") or ("fit" if im.width > im.height else "fill")
+    pair = lambda v, d: (v if isinstance(v, list) else [v, v]) if v is not None else d
+    if mode == "fit":
+        # Small moves: the photo is already whole, so a pan needs a little zoom to have room.
+        pan = shot.get("pan", "none")
+        px = {"right": [0.46, 0.54], "left": [0.54, 0.46]}.get(pan, [0.5, 0.5])
+        py = {"down": [0.46, 0.54], "up": [0.54, 0.46]}.get(pan, [0.5, 0.5])
+        zd = [1.1, 1.1] if pan in ("left", "right", "up", "down") else [1.0, 1.08]
+    else:
+        px, py = PAN.get(shot.get("pan", "right"), PAN["right"])
+        zd = [1.0, 1.06]
+    xs, ys, zs = pair(shot.get("x"), px), pair(shot.get("y"), py), pair(shot.get("zoom"), zd)
+
+    if mode == "fit":
+        fw, fh = W, int(round(W * im.height / im.width))
+        cover = max(W / im.width, H / im.height)
+        bg = im.resize((int(im.width * cover) + 2, int(im.height * cover) + 2), Image.BILINEAR)
+        bg = bg.crop(((bg.width - W) // 2, (bg.height - H) // 2, (bg.width - W) // 2 + W, (bg.height - H) // 2 + H))
+        bg = ImageEnhance.Brightness(bg.filter(ImageFilter.GaussianBlur(40))).enhance(0.45)
+        top_y = max(0, PHOTO_CENTRE_Y - fh // 2)
+
+    n = max(1, int(round(length * fps)))
+    proc = subprocess.Popen([ffmpeg_bin(), "-hide_banner", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                             "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-crf", "16",
+                             "-preset", "fast", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    for k in range(n):
+        e = ease_in_out(k / max(1, n - 1))
+        z = max(1.0, zs[0] + (zs[1] - zs[0]) * e) if mode == "fit" else zs[0] + (zs[1] - zs[0]) * e
+        cx = (xs[0] + (xs[1] - xs[0]) * e) * im.width
+        cy = (ys[0] + (ys[1] - ys[0]) * e) * im.height
+        if mode == "fit":
+            cw, ch = im.width / z, im.height / z
+            out_size = (fw, fh)
+        else:
+            scale = max(W / im.width, H / im.height) * z
+            cw, ch = W / scale, H / scale
+            out_size = (W, H)
+        left = min(max(cx - cw / 2, 0), im.width - cw)
+        top = min(max(cy - ch / 2, 0), im.height - ch)
+        view = im.transform(out_size, Image.EXTENT, (left, top, left + cw, top + ch), Image.BICUBIC)
+        if mode == "fit":
+            frame = bg.copy()
+            frame.paste(view, (0, top_y))
+        else:
+            frame = view
+        proc.stdin.write(frame.tobytes())
+    proc.stdin.close()
+    if proc.wait() != 0:
+        sys.exit(f"ffmpeg failed on photo {shot['src']}")
 
 
 # ─── drawing helpers ───────────────────────────────────────────────────────────
@@ -753,6 +871,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
     s = sub.add_parser("lot"); s.add_argument("number", nargs="?"); s.add_argument("--out"); s.add_argument("--file")
+    s = sub.add_parser("photos"); s.add_argument("number", nargs="?"); s.add_argument("--out", required=True); s.add_argument("--urls")
     s = sub.add_parser("sheets"); s.add_argument("media", nargs="+"); s.add_argument("--out", required=True); s.add_argument("--fps", type=float, default=2)
     s = sub.add_parser("cut"); s.add_argument("plan"); s.add_argument("--media", required=True); s.add_argument("--out", required=True)
     s = sub.add_parser("render"); s.add_argument("plan"); s.add_argument("--cut", required=True); s.add_argument("--out", required=True)
@@ -760,7 +879,7 @@ def main():
     s.add_argument("--at"); s.add_argument("--clean", action="store_true", help="no UI zones")
     s = sub.add_parser("make"); s.add_argument("plan"); s.add_argument("--media", required=True); s.add_argument("--out", required=True)
     a = ap.parse_args()
-    {"check": cmd_check, "lot": cmd_lot, "sheets": cmd_sheets, "cut": cmd_cut, "render": cmd_render,
+    {"check": cmd_check, "lot": cmd_lot, "photos": cmd_photos, "sheets": cmd_sheets, "cut": cmd_cut, "render": cmd_render,
      "stills": cmd_stills, "make": cmd_make}[a.cmd](a)
 
 

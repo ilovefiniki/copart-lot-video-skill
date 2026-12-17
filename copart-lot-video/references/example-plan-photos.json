@@ -1,0 +1,229 @@
+{
+  "lot": "50757406",
+  "language": "en",
+  "duration": 25,
+  "fps": 30,
+  "transitions": "mixed",
+  "logo": true,
+  "shots": [
+    {
+      "src": "p01.jpg",
+      "in": 0,
+      "out": 3.6,
+      "why": "front three-quarter, crushed front left",
+      "x": [
+        0.5,
+        0.56
+      ],
+      "y": 0.5,
+      "zoom": [
+        1.0,
+        1.12
+      ]
+    },
+    {
+      "src": "p14.jpg",
+      "in": 0,
+      "out": 2.8,
+      "why": "front wing and headlight damage, 5.0 badge",
+      "x": [
+        0.6,
+        0.7
+      ],
+      "y": [
+        0.5,
+        0.55
+      ],
+      "zoom": [
+        1.05,
+        1.3
+      ]
+    },
+    {
+      "src": "p12.jpg",
+      "in": 0,
+      "out": 2.6,
+      "why": "rear quarter dent above the wheel",
+      "x": [
+        0.5,
+        0.45
+      ],
+      "y": 0.55,
+      "zoom": [
+        1.25,
+        1.05
+      ]
+    },
+    {
+      "src": "p18.jpg",
+      "in": 0,
+      "out": 2.6,
+      "why": "rear, GT badge, lights on",
+      "zoom": [
+        1.0,
+        1.1
+      ]
+    },
+    {
+      "src": "p06.jpg",
+      "in": 0,
+      "out": 2.8,
+      "why": "interior, dashboard",
+      "zoom": [
+        1.1,
+        1.0
+      ]
+    },
+    {
+      "src": "p16.jpg",
+      "in": 0,
+      "out": 3.0,
+      "why": "manual shifter",
+      "y": [
+        0.5,
+        0.6
+      ],
+      "zoom": [
+        1.0,
+        1.15
+      ]
+    },
+    {
+      "src": "p08.jpg",
+      "in": 0,
+      "out": 3.0,
+      "why": "engine bay, V8",
+      "zoom": [
+        1.0,
+        1.1
+      ]
+    },
+    {
+      "src": "p03.jpg",
+      "in": 0,
+      "out": 1.8,
+      "why": "clean side of the car",
+      "pan": "right"
+    },
+    {
+      "src": "p04.jpg",
+      "in": 0,
+      "out": 2.8,
+      "why": "rear three-quarter under the end card",
+      "zoom": [
+        1.0,
+        1.05
+      ]
+    }
+  ],
+  "title": {
+    "chip": "Lot 50757406 · Mannheim",
+    "line1": "2021 Ford",
+    "line2": "Mustang GT",
+    "until": 3.5
+  },
+  "cards": [
+    {
+      "label": "Primary damage",
+      "value": "Front end",
+      "sub": "Wing, headlight, bumper",
+      "style": "damage",
+      "from": 3.8,
+      "to": 6.25
+    },
+    {
+      "label": "Secondary damage",
+      "value": "Side",
+      "sub": "Dent on the rear quarter",
+      "style": "damage",
+      "from": 6.6,
+      "to": 8.85
+    },
+    {
+      "label": "Condition check",
+      "value": "Run & Drive",
+      "sub": "Started and drove at check-in",
+      "style": "ok",
+      "from": 9.2,
+      "to": 11.45
+    },
+    {
+      "label": "Odometer",
+      "value": "35,650",
+      "unit": "mi",
+      "count": true,
+      "sub": "Actual reading",
+      "from": 11.8,
+      "to": 14.25
+    },
+    {
+      "label": "Gearbox",
+      "value": "Manual",
+      "sub": "Rear-wheel drive",
+      "from": 14.6,
+      "to": 17.25
+    },
+    {
+      "label": "Engine",
+      "value": "5.0 V8",
+      "sub": "Petrol · 8 cylinders",
+      "from": 17.6,
+      "to": 20.25
+    },
+    {
+      "label": "History",
+      "value": "Ex-US car",
+      "sub": "Imported, per lot photo",
+      "from": 20.55,
+      "to": 22.05
+    }
+  ],
+  "end": {
+    "from": 22.6,
+    "kicker": "2021 Ford",
+    "title": "Mustang GT",
+    "rows": [
+      [
+        "Odometer",
+        "35,650 mi"
+      ],
+      [
+        "Engine",
+        "5.0 V8"
+      ],
+      [
+        "Gearbox",
+        "Manual · RWD"
+      ],
+      [
+        "Fuel",
+        "Petrol"
+      ],
+      [
+        "Damage",
+        "Front + side"
+      ],
+      [
+        "Documents",
+        "Pending"
+      ]
+    ],
+    "chips": [
+      {
+        "text": "Run & Drive",
+        "style": "ok"
+      },
+      {
+        "text": "Keys present"
+      },
+      {
+        "text": "Ex-US"
+      }
+    ],
+    "footer": "Lot 50757406 · copart.de"
+  },
+  "sources": {
+    "lot data": "copart.de lot page",
+    "from photos": "GT and 5.0 badges; EX-US-Fahrzeug sign (p02)"
+  }
+}

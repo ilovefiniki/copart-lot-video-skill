@@ -19,7 +19,7 @@ Upload `copart-lot-video.zip` where your ChatGPT plan offers skills, or point it
 
 **Claude Code / Codex / other agents with a terminal**
 ```
-git clone https://github.com/<owner>/copart-lot-video-skill
+git clone https://github.com/ilovefiniki/copart-lot-video-skill
 cp -r copart-lot-video-skill/copart-lot-video ~/.claude/skills/
 ```
 

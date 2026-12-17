@@ -35,7 +35,11 @@ All times are seconds in the finished video, except `in`/`out`, which are second
 - `src`: file name inside the media folder. Video or photo (`.jpg`, `.png`, `.webp`).
 - `in` / `out`: the part of the clip to use. For photos, `in` is 0 and `out` is how long to show it.
 - `why`: one line on what the shot shows. Not rendered; it keeps the plan readable.
-- `pan` (photos only): `left`, `right`, `up`, `down`.
+- Photos only:
+  - `frame`: `fit` (default for landscape photos: whole photo across the width, between the logo and the cards, blurred copy behind) or `fill` (default for portrait photos: covers the frame).
+  - `x`, `y`: centre of the view, 0 to 1 across the photo; a number or `[start, end]`.
+  - `zoom`: 1 = the whole photo (`fit`) or just covering the frame (`fill`); `[start, end]` for a push in or pull out. Default `[1.0, 1.08]`.
+  - `pan`: shortcut instead of `x`/`y`: `left`, `right`, `up`, `down`.
 - `tr` (optional, overrides `transitions` for the cut into this shot): `"none"`, a transition name (`smoothleft`, `smoothright`, `slideup`, `zoomin`, `fadewhite`, `fadeblack`, `circleopen`, `dissolve`, any ffmpeg xfade name), or `{"type": "zoomin", "d": 0.35}`.
 
 Transitions are centred on the cut point, so shot times and card times stay as planned. If a clip has no spare footage around a cut, that cut becomes a hard cut (the script prints a note).

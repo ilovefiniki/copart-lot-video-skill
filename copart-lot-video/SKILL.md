@@ -5,7 +5,7 @@ description: Turn raw walkaround clips (or lot photos) of a Copart vehicle plus 
 
 # Copart lot video
 
-You get raw phone clips (or lot photos) and a Copart lot link. You produce one vertical 1080×1920 MP4: a tight cut of the best shots with spec cards over it, ending on a summary card. No voice, no music, no ambient sound.
+You get raw phone clips, or the lot's photos, and a Copart lot link. You produce one vertical 1080×1920 MP4: a tight cut of the best shots with spec cards over it, ending on a summary card. No voice, no music, no ambient sound.
 
 You do the judgement work (reading the lot, choosing shots, writing card texts and times). `scripts/lotvideo.py` does the mechanical work (contact sheets, cutting, transitions, cards, rendering, layout checks). Never hand-edit video with your own ffmpeg commands when the script covers it.
 
@@ -98,6 +98,18 @@ Fix the plan and run `make` again until it is clean. A run takes about one minut
 
 Give the user the MP4 and a short report: the length; the facts shown and where each came from (lot data or footage); anything you left out because it was unknown; the logo and transition settings. Offer the usual adjustments in one line: length, German version, hard cuts, no logo, swap a shot.
 
-## Photos instead of video
+## Photos instead of video (or mixed)
 
-Lot photos work as shots: `{"src": "p01.jpg", "in": 0, "out": 2.5, "pan": "right"}` (pan: left, right, up, down). Use 2 to 3 s per photo and alternate pan directions. Video and photos can be mixed.
+When the user has no clips, or asks for a photo version, use the lot photos:
+
+```
+python3 scripts/lotvideo.py photos <lot number> --out media
+```
+
+It downloads `p01.jpg`, `p02.jpg`, ... and writes `media/photos.jpg`, one sheet with every photo and its file name. If it prints BLOCKED, follow its instructions (browsing tool, or ask the user to upload the photos). Open the sheet before planning.
+
+Photo shots in the plan: `{"src": "p14.jpg", "in": 0, "out": 2.8, "x": [0.6, 0.7], "zoom": [1.05, 1.3]}`.
+- Landscape photos are shown whole across the width, between the logo and the cards, over a blurred copy of themselves. `zoom` above 1 pushes in; `x` / `y` (0 to 1) choose where. Push in on damage close-ups, keep wide shots near 1.0 to 1.1.
+- 2.5 to 3.5 s per photo, 8 to 10 photos for 25 s. Alternate push in and pull out.
+- Skip photos of paperwork, plates and stickers, but read them: a sign such as "EX-US-Fahrzeug" is a fact (imported vehicle) for a card, with the photo as its source.
+- Full example: `references/example-plan-photos.json`.
