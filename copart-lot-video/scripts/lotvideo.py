@@ -258,6 +258,8 @@ def assign_transitions(p):
         elif mode == "mixed":
             t, d = MIX[(i - 1) % len(MIX)]
             trs.append({"type": t, "d": d})
+        elif mode == "dissolve":                       # photo videos: one continuous drift, like a slideshow done right
+            trs.append({"type": "fade", "d": 0.4})
         else:
             trs.append(None)
     return trs
@@ -343,16 +345,17 @@ PHOTO_CENTRE_Y = (SAFE_TOP + CARD_TOP) // 2  # fitted photos sit between the log
 def photo_clip(shot, length, fps, out):
     """Render a photo as a 9:16 clip with an eased move.
 
-    frame: "fit" (default for landscape photos): the whole photo across the width, between the logo and the
-           cards, over a blurred copy of itself. "fill" (default for portrait photos): the photo covers the frame.
+    frame: "fill" (default): the photo covers the whole frame and the camera drifts across it (choose x/y so the
+           subject stays in view). "fit": the whole photo across the width over a blurred copy of itself
+           (only when the full width matters, e.g. a wide damage overview).
     x / y: centre of the view as a fraction of the photo (number or [start, end]).
-    zoom:  1 = the whole photo (fit) or just covering the frame (fill); [start, end] for a push in or pull out.
+    zoom:  1 = just covering the frame (fill) or the whole photo (fit); [start, end] for a push in or pull out.
     pan:   shortcut when x / y are not given: left, right, up, down, none."""
     from PIL import Image, ImageOps, ImageFilter, ImageEnhance
     im = ImageOps.exif_transpose(Image.open(shot["path"])).convert("RGB")
     if im.height > 2600:
         im = im.resize((int(im.width * 2600 / im.height), 2600), Image.LANCZOS)
-    mode = shot.get("frame") or ("fit" if im.width > im.height else "fill")
+    mode = shot.get("frame", "fill")
     pair = lambda v, d: (v if isinstance(v, list) else [v, v]) if v is not None else d
     if mode == "fit":
         # Small moves: the photo is already whole, so a pan needs a little zoom to have room.

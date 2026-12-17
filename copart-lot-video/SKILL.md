@@ -15,7 +15,7 @@ You do the judgement work (reading the lot, choosing shots, writing card texts a
 |---|---|---|
 | Length | 25 s | any length they name |
 | Language | English | German (`"language": "de"`, all texts in German) |
-| Transitions | `mixed`: a different transition at each cut | `cuts`: hard cuts only |
+| Transitions | `mixed` for video clips (a different transition at each cut), `dissolve` for lot photos | `cuts`: hard cuts only |
 | Logo | on | off when the user says so, or when the footage already shows a Copart logo |
 | Sound | none (silent track) | not configurable |
 
@@ -108,8 +108,10 @@ python3 scripts/lotvideo.py photos <lot number> --out media
 
 It downloads `p01.jpg`, `p02.jpg`, ... and writes `media/photos.jpg`, one sheet with every photo and its file name. If it prints BLOCKED, follow its instructions (browsing tool, or ask the user to upload the photos). Open the sheet before planning.
 
-Photo shots in the plan: `{"src": "p14.jpg", "in": 0, "out": 2.8, "x": [0.6, 0.7], "zoom": [1.05, 1.3]}`.
-- Landscape photos are shown whole across the width, between the logo and the cards, over a blurred copy of themselves. `zoom` above 1 pushes in; `x` / `y` (0 to 1) choose where. Push in on damage close-ups, keep wide shots near 1.0 to 1.1.
-- 2.5 to 3.5 s per photo, 8 to 10 photos for 25 s. Alternate push in and pull out.
+Photo shots in the plan: `{"src": "p14.jpg", "in": 0, "out": 2.8, "x": [0.45, 0.85], "zoom": [1.0, 1.08]}`.
+- Each photo fills the whole frame and the camera drifts across it, so the video feels like one continuous move. A 4:3 photo shows about 40% of its width at a time: `x` (0 = left edge, 1 = right edge of the photo) sets where the view starts and ends. Sweep along the car (for example `[0.15, 0.65]`), or start on the important detail. Keep `zoom` between 1.0 and 1.12.
+- The first shot is the cover: start it on the damage or the best angle.
+- Use `"transitions": "dissolve"` for photo videos (0.4 s cross-fades); `mixed` suits video clips better.
+- 2.5 to 3.5 s per photo, 8 to 10 photos for 25 s. Alternate the sweep direction.
 - Skip photos of paperwork, plates and stickers, but read them: a sign such as "EX-US-Fahrzeug" is a fact (imported vehicle) for a card, with the photo as its source.
 - Full example: `references/example-plan-photos.json`.

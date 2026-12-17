@@ -22,7 +22,7 @@ All times are seconds in the finished video, except `in`/`out`, which are second
 |---|---|
 | `language` | `en` or `de`. The script does not translate: write every text in that language. |
 | `duration` | Target length. The real length is the sum of the shots; the script warns when they differ. |
-| `transitions` | `mixed` (a different transition at every cut, in a fixed rotation, never the same twice in a row) or `cuts` (hard cuts). |
+| `transitions` | `mixed` (a different transition at every cut, in a fixed rotation, never the same twice in a row; for video clips), `dissolve` (0.4 s cross-fades; for photo videos) or `cuts` (hard cuts). |
 | `logo` | `true`: Copart logo top-right through the video (below the app header) and on the end card. `false`: none. |
 | `sources` | Free notes on where facts came from. Not rendered; used for the report to the user. |
 
@@ -36,9 +36,9 @@ All times are seconds in the finished video, except `in`/`out`, which are second
 - `in` / `out`: the part of the clip to use. For photos, `in` is 0 and `out` is how long to show it.
 - `why`: one line on what the shot shows. Not rendered; it keeps the plan readable.
 - Photos only:
-  - `frame`: `fit` (default for landscape photos: whole photo across the width, between the logo and the cards, blurred copy behind) or `fill` (default for portrait photos: covers the frame).
+  - `frame`: `fill` (default: the photo covers the frame and the camera drifts across it) or `fit` (the whole photo across the width over a blurred copy of itself; leaves empty space, use only when the full width matters).
   - `x`, `y`: centre of the view, 0 to 1 across the photo; a number or `[start, end]`.
-  - `zoom`: 1 = the whole photo (`fit`) or just covering the frame (`fill`); `[start, end]` for a push in or pull out. Default `[1.0, 1.08]`.
+  - `zoom`: 1 = the whole photo (`fit`) or just covering the frame (`fill`); `[start, end]` for a push in or pull out. Default `[1.0, 1.06]`; keep it between 1.0 and 1.12.
   - `pan`: shortcut instead of `x`/`y`: `left`, `right`, `up`, `down`.
 - `tr` (optional, overrides `transitions` for the cut into this shot): `"none"`, a transition name (`smoothleft`, `smoothright`, `slideup`, `zoomin`, `fadewhite`, `fadeblack`, `circleopen`, `dissolve`, any ffmpeg xfade name), or `{"type": "zoomin", "d": 0.35}`.
 
