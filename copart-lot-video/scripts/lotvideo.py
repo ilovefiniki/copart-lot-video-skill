@@ -18,6 +18,8 @@ See ../SKILL.md for the workflow and ../references/plan-format.md for plan.json.
 """
 import argparse, json, math, os, re, shutil, subprocess, sys, tempfile, urllib.request
 
+VERSION = "0.2.0"
+REPO = "ilovefiniki/copart-lot-video-skill"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "assets")
 FONT_FILE = os.path.join(ASSETS, "fonts", "PlusJakartaSans-wght.ttf")
@@ -97,6 +99,15 @@ def cmd_check(_):
     for f in (FONT_FILE, LOGO_FILE):
         print(("ok  " if os.path.exists(f) else "MISSING ") + os.path.relpath(f, HERE))
         ok = ok and os.path.exists(f)
+    print(f"skill version {VERSION}")
+    try:  # update hint; silent when the network is closed
+        req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest", headers={"User-Agent": "copart-lot-video"})
+        latest = json.loads(urllib.request.urlopen(req, timeout=8).read().decode())["tag_name"].lstrip("v")
+        if tuple(int(x) for x in latest.split(".")) > tuple(int(x) for x in VERSION.split(".")):
+            print(f"UPDATE AVAILABLE: {latest}. Tell the user: download copart-lot-video.zip from "
+                  f"https://github.com/{REPO}/releases/latest and upload it again in the skill settings (replaces this one).")
+    except Exception:
+        pass
     print("READY" if ok else "NOT READY")
     sys.exit(0 if ok else 1)
 
@@ -122,7 +133,26 @@ def summarise_lot(lot):
         if v in (None, "", 0) and k not in ("orr",):
             continue
         lines.append(f"{label:42} {k:14} {v}")
+    lines.append(f"{'Auction day for the caption':42} {'':14} {auction_day(lot)}")
     return lot, "\n".join(lines)
+
+
+def auction_day(lot, lang="en"):
+    """'December 22, 2026' (de: '22. Dezember 2026') from the auction date, or 'Coming Soon' when none is set."""
+    import datetime
+    ad = lot.get("ad")
+    if not ad or str(lot.get("las", "")).upper().startswith("UNASSIGNED"):
+        return "Coming Soon" if lang == "en" else "Demnächst"
+    try:
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo(lot.get("tz") or "Europe/Berlin")
+    except Exception:
+        tz = datetime.timezone(datetime.timedelta(hours=1))
+    d = datetime.datetime.fromtimestamp(int(ad) / 1000, tz)
+    if lang == "de":
+        months = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
+        return f"{d.day}. {months[d.month - 1]} {d.year}"
+    return d.strftime("%B ") + str(d.day) + d.strftime(", %Y")
 
 
 def cmd_lot(a):
@@ -450,10 +480,13 @@ def text_line(text, weight, size, fill, tracking=0, max_w=None, min_size=None, l
         s -= 2
     font = load_font(weight, s)
     w = int(math.ceil(text_width(text, font, tracking))) + 4
-    h = int(math.ceil(s * line_h))
-    asc, desc = font.getmetrics()
+    # Centre the span from cap height to the deepest descender (g, j, p, q, y), the same for every text so
+    # baselines line up, and grow the box when that span does not fit: descenders are never clipped.
+    top = min(font.getbbox("H")[1], font.getbbox(text)[1] if text else 0)
+    bottom = max(font.getbbox("gjpqy")[3], font.getbbox(text)[3] if text else 0)
+    h = max(int(math.ceil(s * line_h)), bottom - top + 4)
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    draw_text(img, (0, (h - (asc + desc)) // 2), text, font, fill, tracking)
+    draw_text(img, (0, (h - (bottom - top)) // 2 - top), text, font, fill, tracking)
     return img
 
 
@@ -474,6 +507,18 @@ def shadow_for(size, blur=25, offset=18, alpha=0.35):
     sh = Image.new("RGBA", (size[0] + pad * 2, size[1] + pad * 2), (0, 0, 0, 0))
     ImageDraw.Draw(sh).rectangle([pad, pad + offset, pad + size[0], pad + size[1] + offset], fill=(0, 0, 0, int(255 * alpha)))
     return sh.filter(ImageFilter.GaussianBlur(blur)), pad
+
+
+def shape_shadow(img, blur=10, offset=4, alpha=0.5):
+    """Soft shadow that follows the image's own outline (its alpha), not its bounding box."""
+    from PIL import Image, ImageFilter
+    pad = blur * 3
+    a = img.getchannel("A").point(lambda v: int(v * alpha))
+    sh = Image.new("RGBA", (img.width + pad * 2, img.height + pad * 2), (0, 0, 0, 0))
+    mask = Image.new("L", sh.size, 0)
+    mask.paste(a, (pad, pad + offset))
+    sh.putalpha(mask.filter(ImageFilter.GaussianBlur(blur)))
+    return sh, pad
 
 
 def scale_alpha(img, k):
@@ -753,7 +798,7 @@ def build_layers(p, cut_path):
     if logo is not None:
         mh = 88
         m = logo.resize((int(logo.width * mh / logo.height), mh), Image.LANCZOS)
-        sh, pad = shadow_for(m.size, blur=12, offset=6, alpha=0.35)
+        sh, pad = shape_shadow(m, blur=10, offset=4, alpha=0.55)
         mark = Image.new("RGBA", sh.size, (0, 0, 0, 0))
         mark.alpha_composite(sh)
         mark.alpha_composite(m, (pad, pad))
@@ -867,6 +912,10 @@ def cmd_make(a):
     cmd_cut(argparse.Namespace(plan=a.plan, media=a.media, out=cut_path), p)
     cmd_render(argparse.Namespace(plan=a.plan, cut=cut_path, out=a.out), p)
     cmd_stills(argparse.Namespace(plan=a.plan, cut=cut_path, out=base + "-qa.jpg", at=None, clean=False), p)
+    if p.get("caption"):
+        with open(base + "-caption.txt", "w", encoding="utf-8") as f:
+            f.write(p["caption"].strip() + "\n")
+        print(f"caption: {base}-caption.txt")
 
 
 def main():

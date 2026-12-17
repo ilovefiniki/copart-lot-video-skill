@@ -31,7 +31,14 @@ In a chat, attach the clips and write something like:
 
 Or: "Lot video in German, 20 seconds, no logo."
 
-The result is an MP4 (1080×1920, about 25 MB) plus a short report of which facts were shown and where each came from.
+The result is an MP4 (1080×1920, about 25 MB), a caption for Instagram/TikTok/Facebook ready to copy, and a short report of which facts were shown and where each came from.
+
+## Updating
+
+Uploaded skills do not update themselves, and the assistant cannot replace an installed skill from a chat. When a new version is out, the assistant says so at the start of a run ("UPDATE AVAILABLE"). To update:
+
+- **Claude / ChatGPT:** download the new `copart-lot-video.zip` from the [latest release](../../releases/latest) and upload it again in the skill settings (remove the old one first if it is listed twice).
+- **Claude Code / terminal:** `cd copart-lot-video-skill && git pull`, then copy the folder again.
 
 ## What it needs
 

@@ -1,11 +1,11 @@
 ---
 name: copart-lot-video
-description: Turn raw walkaround clips (or lot photos) of a Copart vehicle plus its lot link into a 25-second vertical video for Instagram Reels and TikTok, with the lot's key facts as animated cards, the Copart logo and a summary end card. Use when someone shares car videos or photos with a Copart lot number or link and asks for a lot video, reel, short or clip. English by default, German on request.
+description: Turn raw walkaround clips (or lot photos) of a Copart vehicle plus its lot link into a 25-second vertical video for Instagram Reels and TikTok, with the lot's key facts as animated cards, the Copart logo and a summary end card, plus a ready-to-paste social media caption. Use when someone shares car videos or photos with a Copart lot number or link and asks for a lot video, reel, short or clip. English by default, German on request.
 ---
 
 # Copart lot video
 
-You get raw phone clips, or the lot's photos, and a Copart lot link. You produce one vertical 1080×1920 MP4: a tight cut of the best shots with spec cards over it, ending on a summary card. No voice, no music, no ambient sound.
+You get raw phone clips, or the lot's photos, and a Copart lot link. You produce a social media caption and one vertical 1080×1920 MP4: a tight cut of the best shots with spec cards over it, ending on a summary card. No voice, no music, no ambient sound.
 
 You do the judgement work (reading the lot, choosing shots, writing card texts and times). `scripts/lotvideo.py` does the mechanical work (contact sheets, cutting, transitions, cards, rendering, layout checks). Never hand-edit video with your own ffmpeg commands when the script covers it.
 
@@ -32,6 +32,8 @@ python3 scripts/lotvideo.py check
 ```
 
 If it says NOT READY: `pip install pillow imageio-ffmpeg` (that also provides ffmpeg), then run check again. If installing is impossible in this environment, tell the user what is missing and stop.
+
+If it prints UPDATE AVAILABLE, pass that line to the user once, at the end of your answer, and carry on with the installed version.
 
 ### 2. Get the lot data
 
@@ -94,9 +96,34 @@ Open the QA sheet and check:
 
 Fix the plan and run `make` again until it is clean. A run takes about one minute.
 
-### 6. Deliver
+### 6. Write the caption
 
-Give the user the MP4 and a short report: the length; the facts shown and where each came from (lot data or footage); anything you left out because it was unknown; the logo and transition settings. Offer the usual adjustments in one line: length, German version, hard cuts, no logo, swap a shot.
+Every video comes with a caption for Instagram, TikTok and Facebook. Use exactly this structure (English):
+
+```
+At Copart, from whole cars to damaged vehicles are sold through daily live online auctions – discover this <Make Model Variant>, combining <strength 1>, <strength 2>, and <strength 3>.
+
+Auction Day: <Month D, YYYY | Coming Soon>
+Lot: <lot number>
+
+#Copart #CarLovers #CarEdit #carreel #carsale #auction #<Make> #<Model> #<Variant> #<one more fitting tag>
+```
+
+- The first sentence is fixed up to "discover this". Use the full model name as Copart lists it plus the variant seen on the car (for example "Ford Mustang GT", "BMW X3 20 xDrive M Sport", "Mercedes-Benz V Marco Polo 300 d").
+- The three strengths describe what the model is known for (performance, design, comfort, practicality), in the style "dynamic all-wheel-drive performance, sporty M styling, and premium SUV comfort". Never mention damage, price or condition in this sentence. Base them on facts you have (engine, gearbox, body, trim); stay general where you are unsure.
+- Auction Day: the `lot` command prints it ("Auction day for the caption"). "Coming Soon" when no auction date is set.
+- Hashtags: the six fixed ones, then 3 to 4 for make, model and variant, no spaces inside a tag.
+- German on request (`"language": "de"`): "Bei Copart werden täglich Fahrzeuge vom unbeschädigten Auto bis zum Unfallwagen in Live-Online-Auktionen versteigert – entdecken Sie diesen <Make Model>, der <strength 1>, <strength 2> und <strength 3> vereint." (match diesen/diese/dieses and der/die/das to the model) / "Auktionstag: <D. Monat YYYY | Demnächst>" / "Los: <number>". Same hashtags.
+- Put the caption in the plan as `"caption"`; `make` also saves it as `lot-<number>-caption.txt`.
+
+### 7. Deliver
+
+Give the user:
+1. The MP4.
+2. The caption in a code block, ready to copy.
+3. A short report: the length; the facts shown and where each came from (lot data or footage); anything left out because it was unknown; the logo and transition settings.
+
+Offer the usual adjustments in one line: length, German version, hard cuts, no logo, swap a shot.
 
 ## Photos instead of video (or mixed)
 

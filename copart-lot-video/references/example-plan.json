@@ -6,34 +6,153 @@
   "transitions": "mixed",
   "logo": true,
   "shots": [
-    {"src": "c5.mp4", "in": 0.0, "out": 3.8, "why": "hook: front three-quarter, dent on the wing, swings to the grille"},
-    {"src": "c0.mp4", "in": 1.6, "out": 5.0, "why": "side walk, 5.0 badge, wheel"},
-    {"src": "c4.mp4", "in": 0.5, "out": 3.0, "why": "rear three-quarter into the GT tail lights"},
-    {"src": "c3.mp4", "in": 0.0, "out": 2.0, "why": "low steady rear, GT badge, lights on"},
-    {"src": "c1.mp4", "in": 2.0, "out": 4.5, "why": "door opens, interior"},
-    {"src": "c1.mp4", "in": 9.5, "out": 13.0, "why": "steering wheel, dash, manual shifter"},
-    {"src": "c2.mp4", "in": 1.6, "out": 5.3, "why": "hood up, into the V8"},
-    {"src": "c5.mp4", "in": 5.0, "out": 8.6, "why": "closing side profile under the end card"}
+    {
+      "src": "c5.mp4",
+      "in": 0.0,
+      "out": 3.8,
+      "why": "hook: front three-quarter, dent on the wing, swings to the grille"
+    },
+    {
+      "src": "c0.mp4",
+      "in": 1.6,
+      "out": 5.0,
+      "why": "side walk, 5.0 badge, wheel"
+    },
+    {
+      "src": "c4.mp4",
+      "in": 0.5,
+      "out": 3.0,
+      "why": "rear three-quarter into the GT tail lights"
+    },
+    {
+      "src": "c3.mp4",
+      "in": 0.0,
+      "out": 2.0,
+      "why": "low steady rear, GT badge, lights on"
+    },
+    {
+      "src": "c1.mp4",
+      "in": 2.0,
+      "out": 4.5,
+      "why": "door opens, interior"
+    },
+    {
+      "src": "c1.mp4",
+      "in": 9.5,
+      "out": 13.0,
+      "why": "steering wheel, dash, manual shifter"
+    },
+    {
+      "src": "c2.mp4",
+      "in": 1.6,
+      "out": 5.3,
+      "why": "hood up, into the V8"
+    },
+    {
+      "src": "c5.mp4",
+      "in": 5.0,
+      "out": 8.6,
+      "why": "closing side profile under the end card"
+    }
   ],
-  "title": {"chip": "Lot 50757406 · Mannheim", "line1": "2021 Ford", "line2": "Mustang GT", "until": 3.7},
+  "title": {
+    "chip": "Lot 50757406 · Mannheim",
+    "line1": "2021 Ford",
+    "line2": "Mustang GT",
+    "until": 3.7
+  },
   "cards": [
-    {"label": "Primary damage", "value": "Front end", "sub": "Dent on the front wing", "style": "damage", "from": 3.9, "to": 7.1},
-    {"label": "Secondary damage", "value": "Side", "style": "damage", "from": 7.3, "to": 9.6},
-    {"label": "Condition check", "value": "Run & Drive", "sub": "Started and drove at check-in", "style": "ok", "from": 9.8, "to": 11.6},
-    {"label": "Odometer", "value": "35,650", "unit": "mi", "count": true, "sub": "Actual reading", "from": 11.85, "to": 14.1},
-    {"label": "Gearbox", "value": "Manual", "sub": "Rear-wheel drive", "from": 14.3, "to": 17.6},
-    {"label": "Engine", "value": "5.0 V8", "sub": "Petrol · 8 cylinders", "from": 17.8, "to": 21.3}
+    {
+      "label": "Primary damage",
+      "value": "Front end",
+      "sub": "Dent on the front wing",
+      "style": "damage",
+      "from": 3.9,
+      "to": 7.1
+    },
+    {
+      "label": "Secondary damage",
+      "value": "Side",
+      "style": "damage",
+      "from": 7.3,
+      "to": 9.6
+    },
+    {
+      "label": "Condition check",
+      "value": "Run & Drive",
+      "sub": "Started and drove at check-in",
+      "style": "ok",
+      "from": 9.8,
+      "to": 11.6
+    },
+    {
+      "label": "Odometer",
+      "value": "35,650",
+      "unit": "mi",
+      "count": true,
+      "sub": "Actual reading",
+      "from": 11.85,
+      "to": 14.1
+    },
+    {
+      "label": "Gearbox",
+      "value": "Manual",
+      "sub": "Rear-wheel drive",
+      "from": 14.3,
+      "to": 17.6
+    },
+    {
+      "label": "Engine",
+      "value": "5.0 V8",
+      "sub": "Petrol · 8 cylinders",
+      "from": 17.8,
+      "to": 21.3
+    }
   ],
   "end": {
     "from": 22.2,
     "kicker": "2021 Ford",
     "title": "Mustang GT",
-    "rows": [["Odometer", "35,650 mi"], ["Engine", "5.0 V8"], ["Gearbox", "Manual · RWD"], ["Fuel", "Petrol"], ["Damage", "Front + side"], ["Documents", "Pending"]],
-    "chips": [{"text": "Run & Drive", "style": "ok"}, {"text": "Keys present"}],
+    "rows": [
+      [
+        "Odometer",
+        "35,650 mi"
+      ],
+      [
+        "Engine",
+        "5.0 V8"
+      ],
+      [
+        "Gearbox",
+        "Manual · RWD"
+      ],
+      [
+        "Fuel",
+        "Petrol"
+      ],
+      [
+        "Damage",
+        "Front + side"
+      ],
+      [
+        "Documents",
+        "Pending"
+      ]
+    ],
+    "chips": [
+      {
+        "text": "Run & Drive",
+        "style": "ok"
+      },
+      {
+        "text": "Keys present"
+      }
+    ],
     "footer": "Lot 50757406 · copart.de"
   },
   "sources": {
     "lot data": "copart.de lot page, read 2026-12-17",
     "from footage, not in lot data": "GT and 5.0 badges (lot data has model 'Mustang', no displacement or power)"
-  }
+  },
+  "caption": "At Copart, from whole cars to damaged vehicles are sold through daily live online auctions – discover this Ford Mustang GT, combining a naturally aspirated 5.0 V8, a manual gearbox for pure driving, and iconic muscle car design.\n\nAuction Day: Coming Soon\nLot: 50757406\n\n#Copart #CarLovers #CarEdit #carreel #carsale #auction #Ford #Mustang #MustangGT #V8"
 }

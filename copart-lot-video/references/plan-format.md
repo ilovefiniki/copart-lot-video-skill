@@ -25,6 +25,7 @@ All times are seconds in the finished video, except `in`/`out`, which are second
 | `transitions` | `mixed` (a different transition at every cut, in a fixed rotation, never the same twice in a row; for video clips), `dissolve` (0.4 s cross-fades; for photo videos) or `cuts` (hard cuts). |
 | `logo` | `true`: Copart logo top-right through the video (below the app header) and on the end card. `false`: none. |
 | `sources` | Free notes on where facts came from. Not rendered; used for the report to the user. |
+| `caption` | The social media caption (see SKILL.md step 6). Not rendered; `make` saves it as `<out>-caption.txt`. |
 
 ## shots
 
