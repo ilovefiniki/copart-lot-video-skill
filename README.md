@@ -35,10 +35,13 @@ The result is an MP4 (1080×1920, about 25 MB), a caption for Instagram/TikTok/F
 
 ## Updating
 
-Uploaded skills do not update themselves, and the assistant cannot replace an installed skill from a chat. When a new version is out, the assistant says so at the start of a run ("UPDATE AVAILABLE"). To update:
+Ask the assistant in a chat:
 
-- **Claude / ChatGPT:** download the new `copart-lot-video.zip` from the [latest release](../../releases/latest) and upload it again in the skill settings (remove the old one first if it is listed twice).
-- **Claude Code / terminal:** `cd copart-lot-video-skill && git pull`, then copy the folder again.
+> Update the copart-lot-video skill from https://github.com/ilovefiniki/copart-lot-video-skill
+
+It reinstalls from the same link, the way it was installed. The skill also tells you when a newer version is out ("UPDATE AVAILABLE").
+
+If your assistant cannot install from a link: download `copart-lot-video.zip` from the [latest release](../../releases/latest) and upload it again in the skill settings. In Claude Code or a terminal: `git pull` and copy the folder again.
 
 ## What it needs
 

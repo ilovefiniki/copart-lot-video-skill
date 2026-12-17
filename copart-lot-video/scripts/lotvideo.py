@@ -18,7 +18,7 @@ See ../SKILL.md for the workflow and ../references/plan-format.md for plan.json.
 """
 import argparse, json, math, os, re, shutil, subprocess, sys, tempfile, urllib.request
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 REPO = "ilovefiniki/copart-lot-video-skill"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "assets")
@@ -104,8 +104,9 @@ def cmd_check(_):
         req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest", headers={"User-Agent": "copart-lot-video"})
         latest = json.loads(urllib.request.urlopen(req, timeout=8).read().decode())["tag_name"].lstrip("v")
         if tuple(int(x) for x in latest.split(".")) > tuple(int(x) for x in VERSION.split(".")):
-            print(f"UPDATE AVAILABLE: {latest}. Tell the user: download copart-lot-video.zip from "
-                  f"https://github.com/{REPO}/releases/latest and upload it again in the skill settings (replaces this one).")
+            print(f"UPDATE AVAILABLE: {latest}. Tell the user they can say: \"Update the copart-lot-video skill from "
+                  f"https://github.com/{REPO}\" (it reinstalls from the same link). Manual way: download copart-lot-video.zip "
+                  f"from https://github.com/{REPO}/releases/latest and upload it in the skill settings.")
     except Exception:
         pass
     print("READY" if ok else "NOT READY")

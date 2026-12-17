@@ -35,6 +35,8 @@ If it says NOT READY: `pip install pillow imageio-ffmpeg` (that also provides ff
 
 If it prints UPDATE AVAILABLE, pass that line to the user once, at the end of your answer, and carry on with the installed version.
 
+When the user asks to update this skill: reinstall it from https://github.com/ilovefiniki/copart-lot-video-skill the same way skills are installed from a link in this environment (the skill folder is `copart-lot-video/`; the release zip is `copart-lot-video.zip`). Then run `check` and report the new version.
+
 ### 2. Get the lot data
 
 ```
